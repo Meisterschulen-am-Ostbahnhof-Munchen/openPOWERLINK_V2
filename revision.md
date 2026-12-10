@@ -5,6 +5,18 @@ Revision history of openPOWERLINK Protocol Stack {#page_revision_history}
 
 # Release 2 {#sect_revision_v2}
 
+## V2.7.3 {#sect_revision_v2_7_3}
+Following is a summary of changes in V2.7.3. For a detailed revision history
+refer to the Git source code history.
+
+### Fixes:
+- Create POSIX shared memory and semaphores with owner access, so a Linux
+  application can run with capabilities instead of root
+
+### Known Issues:
+
+Refer to the [known issues](\ref page_known_issues).
+
 ## V2.7.2 {#sect_revision_v2_7_2}
 
 This is the latest release of the V2.7 release series. This release is a stable
