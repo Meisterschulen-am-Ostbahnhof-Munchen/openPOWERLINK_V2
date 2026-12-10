@@ -137,7 +137,7 @@ tOplkError timesynckcal_init(void)
     OPLK_MEMSET(&instance_l, 0, sizeof(tTimesynckcalInstance));
     sem_unlink(TIMESYNC_SYNC_BSDSEM);
 
-    instance_l.syncSem = sem_open(TIMESYNC_SYNC_BSDSEM, O_CREAT, S_IRWXG, 1);
+    instance_l.syncSem = sem_open(TIMESYNC_SYNC_BSDSEM, O_CREAT, S_IRWXU | S_IRWXG, 1);
     if (instance_l.syncSem == SEM_FAILED)
     {
         DEBUG_LVL_ERROR_TRACE("%s() creating sem failed!\n", __func__);
@@ -259,7 +259,7 @@ static tOplkError createTimestampShm(void)
     instance_l.memSize = sizeof(tTimesyncSharedMemory);
 
     // Initialize shared memory for SoC timestamp
-    instance_l.fd = shm_open(TIMESYNC_TIMESTAMP_SHM, O_CREAT | O_RDWR, 0);
+    instance_l.fd = shm_open(TIMESYNC_TIMESTAMP_SHM, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP);
 
     if (instance_l.fd < 0)
     {

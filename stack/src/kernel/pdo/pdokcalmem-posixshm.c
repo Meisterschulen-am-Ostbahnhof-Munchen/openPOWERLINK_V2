@@ -107,7 +107,7 @@ For the Posix shared-memory implementation it opens the shared memory segment.
 //------------------------------------------------------------------------------
 tOplkError pdokcal_openMem(void)
 {
-    fd_l = shm_open(PDO_SHMEM_NAME, O_RDWR | O_CREAT, 0);
+    fd_l = shm_open(PDO_SHMEM_NAME, O_RDWR | O_CREAT, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP);
     if (fd_l == -1)
         return kErrorNoResource;
 

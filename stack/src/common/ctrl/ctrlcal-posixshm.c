@@ -121,7 +121,7 @@ tOplkError ctrlcal_init(size_t size_p)
 {
     struct stat stat;
 
-    instance_l.fd = shm_open(CTRL_SHM_NAME, O_RDWR | O_CREAT, 0);
+    instance_l.fd = shm_open(CTRL_SHM_NAME, O_RDWR | O_CREAT, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP);
     if (instance_l.fd < 0)
     {
         DEBUG_LVL_ERROR_TRACE("%s() shm_open failed!\n", __func__);

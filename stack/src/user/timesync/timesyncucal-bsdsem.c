@@ -138,7 +138,7 @@ tOplkError timesyncucal_init(tSyncCb pfnSyncCb_p)
     UNUSED_PARAMETER(pfnSyncCb_p);
     OPLK_MEMSET(&instance_l, 0, sizeof(tTimesyncucalInstance));
 
-    instance_l.syncSem = sem_open(TIMESYNC_SYNC_BSDSEM, O_CREAT, S_IRWXG, 1);
+    instance_l.syncSem = sem_open(TIMESYNC_SYNC_BSDSEM, O_CREAT, S_IRWXU | S_IRWXG, 1);
     if (instance_l.syncSem == SEM_FAILED)
     {
         DEBUG_LVL_ERROR_TRACE("%s() creating sem failed!\n", __func__);

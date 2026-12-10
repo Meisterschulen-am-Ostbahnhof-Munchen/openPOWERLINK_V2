@@ -143,7 +143,7 @@ tCircBufInstance* circbuf_createInstance(UINT8 id_p, BOOL fNew_p)
         sem_unlink(semName);
     }
 
-    if ((pArch->lockSem = sem_open(semName, O_CREAT, S_IRWXG, 1)) == SEM_FAILED)
+    if ((pArch->lockSem = sem_open(semName, O_CREAT, S_IRWXU | S_IRWXG, 1)) == SEM_FAILED)
     {
         DEBUG_LVL_ERROR_TRACE("%s() open sem failed!\n", __func__);
         OPLK_FREE(pInstance);
@@ -208,7 +208,7 @@ tCircBufError circbuf_allocBuffer(tCircBufInstance* pInstance_p, size_t* pSize_p
     pageSize = (sizeof(tCircBufHeader) + (size_t)sysconf(_SC_PAGE_SIZE) - 1) & (~((size_t)sysconf(_SC_PAGE_SIZE) - 1));
     size = *pSize_p + pageSize;
 
-    if ((pArch->fd = shm_open(shmName, O_RDWR | O_CREAT, 0)) < 0)
+    if ((pArch->fd = shm_open(shmName, O_RDWR | O_CREAT, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP)) < 0)
     {
         DEBUG_LVL_ERROR_TRACE("%s() shm_open failed!\n", __func__);
         return kCircBufNoResource;

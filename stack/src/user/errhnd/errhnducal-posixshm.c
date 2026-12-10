@@ -137,7 +137,7 @@ tOplkError errhnducal_init(tErrHndObjects* pLocalObjects_p)
     if (instance_l.pErrHndMem != NULL)
         return kErrorNoFreeInstance;
 
-    instance_l.fd = shm_open(ERRHND_SHM_NAME, O_RDWR | O_CREAT, 0);
+    instance_l.fd = shm_open(ERRHND_SHM_NAME, O_RDWR | O_CREAT, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP);
     if (instance_l.fd < 0)
     {
         DEBUG_LVL_ERROR_TRACE("%s() shm_open failed!\n", __func__);

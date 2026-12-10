@@ -150,7 +150,7 @@ tOplkError eventucal_init(void)
 
     sem_unlink("/semUserEvent");    // Deinitialize any existing instance of the semaphore
 
-    if ((instance_l.semUserData = sem_open("/semUserEvent", O_CREAT | O_RDWR, S_IRWXG, 0)) == SEM_FAILED)
+    if ((instance_l.semUserData = sem_open("/semUserEvent", O_CREAT | O_RDWR, S_IRWXU | S_IRWXG, 0)) == SEM_FAILED)
         goto Exit;
 
     if (eventucal_initQueueCircbuf(kEventQueueUInt) != kErrorOk)
