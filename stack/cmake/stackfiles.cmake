@@ -220,6 +220,11 @@ SET(EVENT_UCAL_LINUXUSER_SOURCES
     ${USER_SOURCE_DIR}/event/eventucalintf-circbuf.c
     )
 
+SET(EVENT_UCAL_FREERTOS_SOURCES
+    ${USER_SOURCE_DIR}/event/eventucal-freertos.c
+    ${USER_SOURCE_DIR}/event/eventucalintf-circbuf.c
+    )
+
 SET(EVENT_UCAL_LINUXIOCTL_SOURCES
     ${USER_SOURCE_DIR}/event/eventucal-linuxioctl.c
     )
@@ -391,6 +396,11 @@ SET(EVENT_KCAL_LINUXUSER_SOURCES
     ${KERNEL_SOURCE_DIR}/event/eventkcalintf-circbuf.c
     )
 
+SET(EVENT_KCAL_FREERTOS_SOURCES
+    ${KERNEL_SOURCE_DIR}/event/eventkcal-freertos.c
+    ${KERNEL_SOURCE_DIR}/event/eventkcalintf-circbuf.c
+    )
+
 SET(EVENT_KCAL_WINDOWS_SOURCES
     ${KERNEL_SOURCE_DIR}/event/eventkcal-win32.c
     ${KERNEL_SOURCE_DIR}/event/eventkcalintf-circbuf.c
@@ -476,6 +486,12 @@ SET(HARDWARE_DRIVER_LINUXUSERRAWSOCKET_SOURCES
     ${EDRV_SOURCE_DIR}/edrv-rawsock_linux.c
     )
 
+SET(HARDWARE_DRIVER_ESP32_SOURCES
+    ${KERNEL_SOURCE_DIR}/timer/hrestimer-esp32.c
+    ${EDRV_SOURCE_DIR}/edrvcyclic.c
+    ${EDRV_SOURCE_DIR}/edrv-esp32.c
+    )
+
 SET(HARDWARE_DRIVER_WINDOWS_SOURCES
     ${EDRV_SOURCE_DIR}/edrvcyclic.c
     ${EDRV_SOURCE_DIR}/edrv-pcap_win.c
@@ -529,6 +545,10 @@ SET(USER_TIMER_LINUXUSER_SOURCES
     ${USER_SOURCE_DIR}/timer/timer-linuxuser.c
     )
 
+SET(USER_TIMER_ESP32_SOURCES
+    ${USER_SOURCE_DIR}/timer/timer-esp32.c
+    )
+
 SET(USER_TIMER_WINDOWS_SOURCES
     ${USER_SOURCE_DIR}/timer/timer-generic.c
     )
@@ -548,6 +568,11 @@ SET(USER_TIMER_SIM_SOURCES
 SET(CIRCBUF_POSIX_SOURCES
     ${COMMON_SOURCE_DIR}/circbuf/circbuffer.c
     ${COMMON_SOURCE_DIR}/circbuf/circbuf-posixshm.c
+    )
+
+SET(CIRCBUF_FREERTOS_SOURCES
+    ${COMMON_SOURCE_DIR}/circbuf/circbuffer.c
+    ${COMMON_SOURCE_DIR}/circbuf/circbuf-freertos.c
     )
 
 SET(CIRCBUF_WINDOWS_SOURCES
@@ -675,6 +700,10 @@ SET(TARGET_ALTERA_ARM_DUAL_SOURCES
 SET(TARGET_SIM_SOURCES
         ${ARCH_SOURCE_DIR}/sim/target-sim.c
         ${ARCH_SOURCE_DIR}/sim/target-mutex.c
+    )
+
+SET(TARGET_ESP32_SOURCES
+    ${ARCH_SOURCE_DIR}/esp32/target-esp32.c
     )
 ################################################################################
 # Architecture specific sources

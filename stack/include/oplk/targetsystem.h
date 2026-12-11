@@ -60,6 +60,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define _DEV_BIT32_             0x00000300L     // 32 bit
 
 // compilers
+#define _DEV_GNUC_ESP32_        0x00000026L     // Espressif ESP-IDF GCC (Xtensa / RISC-V)
 #define _DEV_GNUC_MINGW_        0x00000025L     // MinGW GCC
 #define _DEV_GNUC_ARM_ALTERA_   0x00000024L     // Altera toolchain mentor ARM EABI GCC
 #define _DEV_GNUC_MICROBLAZE_   0x00000020L     // Xilinx Microblaze GCC
@@ -90,6 +91,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define _DEV_VXWORKS_           (_DEV_BIT32_ | _DEV_LINUX_GCC_                      | _DEV_64BIT_SUPPORT_ | _DEV_COMMA_EXT_)
 #define _DEV_MICROBLAZE_BIG_    (_DEV_BIT32_ | _DEV_GNUC_MICROBLAZE_ | _DEV_BIGEND_ | _DEV_64BIT_SUPPORT_ | _DEV_COMMA_EXT_ | _DEV_ONLY_INT_MAIN_ | _DEV_ALIGNMENT_4_ )
 #define _DEV_MICROBLAZE_LITTLE_ (_DEV_BIT32_ | _DEV_GNUC_MICROBLAZE_                | _DEV_64BIT_SUPPORT_ | _DEV_COMMA_EXT_ | _DEV_ONLY_INT_MAIN_ | _DEV_ALIGNMENT_4_ )
+#define _DEV_ESP32_             (_DEV_BIT32_ | _DEV_GNUC_ESP32_                     | _DEV_64BIT_SUPPORT_ | _DEV_COMMA_EXT_)
 #define _DEV_ARM_ALTERA_EABI_   (_DEV_BIT32_ | _DEV_GNUC_ARM_ALTERA_                | _DEV_64BIT_SUPPORT_ | _DEV_COMMA_EXT_ | _DEV_ONLY_INT_MAIN_)
 //------------------------------------------------------------------------------
 //  useful macros
@@ -105,6 +107,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define _PXROS_             2
 #define _ECOSPRO_           3
 #define _VXWORKS_           4
+#define _FREERTOS_          5
 #define _WIN32_             32
 #define _WINCE_             (32 + 0x20000)
 
@@ -133,6 +136,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #elif defined(__ALTERA_ARM__)                               // Altera ARM / no-os
 #define TARGET_SYSTEM   _NO_OS_
 #define DEV_SYSTEM      _DEV_ARM_ALTERA_EABI_
+#elif defined(ESP_PLATFORM)                                 // ESP32 / ESP-IDF (FreeRTOS)
+#define TARGET_SYSTEM   _FREERTOS_
+#define DEV_SYSTEM      _DEV_ESP32_
 #elif (defined (_WIN32) || defined (__MINGW32__))
 #define TARGET_SYSTEM   _WIN32_                             // WIN32 definition
 #define DEV_SYSTEM      _DEV_WIN32_MINGW_
@@ -178,6 +184,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #elif (TARGET_SYSTEM == _VXWORKS_)
 
 #include <oplk/targetdefs/vxworks.h>
+
+#elif (TARGET_SYSTEM == _FREERTOS_)
+
+#include <oplk/targetdefs/freertos.h>
 
 #elif (TARGET_SYSTEM == _NO_OS_)
 
