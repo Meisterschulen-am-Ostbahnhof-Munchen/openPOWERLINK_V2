@@ -88,6 +88,7 @@ typedef struct
     tTimerEventArg      eventArg;       ///< Event argument
     tTimerkCallback     pfnCallback;    ///< Pointer to timer callback function
     gptimer_handle_t    timer;          ///< GPTimer of this timer
+    BOOL                fEnabled;       ///< GPTimer is enabled
     BOOL                fRunning;       ///< GPTimer is started
     volatile tTimerHdl  firedHandle;    ///< Handle at the time of the last alarm (set in the ISR)
 } tHresTimerInfo;
@@ -161,15 +162,17 @@ tOplkError hrestimer_init(void)
     {
         pTimerInfo = &hresTimerInstance_l.aTimerInfo[index];
 
+        /* With CONFIG_GPTIMER_ISR_CACHE_SAFE the user context must be in internal RAM:
+         * pass the timer info (hresTimerInstance_l is DRAM_ATTR), not the index. */
         if ((gptimer_new_timer(&timerConfig, &pTimerInfo->timer) != ESP_OK) ||
-            (gptimer_register_event_callbacks(pTimerInfo->timer, &callbacks,
-                                              (void*)(uintptr_t)index) != ESP_OK) ||
+            (gptimer_register_event_callbacks(pTimerInfo->timer, &callbacks, pTimerInfo) != ESP_OK) ||
             (gptimer_enable(pTimerInfo->timer) != ESP_OK))
         {
             DEBUG_LVL_ERROR_TRACE("%s() GPTimer %u could not be set up\n", __func__, index);
             hrestimer_exit();
             return kErrorNoResource;
         }
+        pTimerInfo->fEnabled = TRUE;
     }
 
     return kErrorOk;
@@ -197,10 +200,12 @@ tOplkError hrestimer_exit(void)
         {
             if (pTimerInfo->fRunning)
                 gptimer_stop(pTimerInfo->timer);
-            gptimer_disable(pTimerInfo->timer);
+            if (pTimerInfo->fEnabled)
+                gptimer_disable(pTimerInfo->timer);
             gptimer_del_timer(pTimerInfo->timer);
             pTimerInfo->timer = NULL;
         }
+        pTimerInfo->fEnabled = FALSE;
         pTimerInfo->fRunning = FALSE;
         pTimerInfo->eventArg.timerHdl.handle = 0;
         pTimerInfo->pfnCallback = NULL;
@@ -458,9 +463,9 @@ static bool IRAM_ATTR timerIsr(gptimer_handle_t timer_p,
                                const gptimer_alarm_event_data_t* pEdata_p,
                                void* pUserCtx_p)
 {
-    UINT            index = (UINT)(uintptr_t)pUserCtx_p;
+    tHresTimerInfo* pTimerInfo = (tHresTimerInfo*)pUserCtx_p;
+    UINT            index = (UINT)(pTimerInfo - &hresTimerInstance_l.aTimerInfo[0]);
     BaseType_t      fWoken = pdFALSE;
-    tHresTimerInfo* pTimerInfo = &hresTimerInstance_l.aTimerInfo[index];
 
     (void)timer_p;
     (void)pEdata_p;
