@@ -291,7 +291,13 @@ tOplkError sdocomint_receiveCb(tSdoSeqConHdl sdoSeqConHdl_p,
 {
     tOplkError  ret;
 
-    UNUSED_PARAMETER(dataSize_p);
+    // the segment size is taken from the frame, every user relies on it lying inside the received data
+    if ((dataSize_p < SDO_CMDL_HDR_FIXED_SIZE) ||
+        ((size_t)ami_getUint16Le(&pSdoCom_p->segmentSizeLe) > (dataSize_p - SDO_CMDL_HDR_FIXED_SIZE)))
+    {
+        DEBUG_LVL_SDO_TRACE("%s(): invalid command layer size (%u)\n", __func__, (UINT)dataSize_p);
+        return kErrorOk;
+    }
 
     ret = sdocomint_processCmdLayerConnection(sdoSeqConHdl_p, kSdoComConEventRec, pSdoCom_p);
     if (ret == kErrorReject)

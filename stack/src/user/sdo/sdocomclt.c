@@ -1225,6 +1225,15 @@ static tOplkError processFrame(tSdoComConHdl sdoComConHdl_p,
                             // get segment size
                             // check size of buffer
                             segmentSize = (size_t)ami_getUint16Le(&pSdoCom_p->segmentSizeLe);
+                            if ((segmentSize < SDO_CMDL_HDR_VAR_SIZE) ||
+                                ((segmentSize - SDO_CMDL_HDR_VAR_SIZE) > pSdoComCon->transferSize))
+                            {
+                                // segment too large -> send abort
+                                pSdoComCon->lastAbortCode = SDO_AC_INVALID_BLOCK_SIZE;
+                                sendSdoAbort(pSdoComCon, pSdoComCon->lastAbortCode);
+                                ret = transferFinished(sdoComConHdl_p, pSdoComCon, kSdoComTransferTxAborted);
+                                return ret;
+                            }
                             segmentSize -= SDO_CMDL_HDR_VAR_SIZE;
                             OPLK_MEMCPY(pSdoComCon->pData, &pSdoCom_p->aCommandData[SDO_CMDL_HDR_VAR_SIZE], segmentSize);
                             sdocomint_updateHdlTransfSize(pSdoComCon, segmentSize, FALSE);

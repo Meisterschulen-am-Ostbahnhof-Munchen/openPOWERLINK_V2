@@ -1871,6 +1871,12 @@ static tOplkError receiveCb(tSdoConHdl conHdl_p,
     UINT        freeEntry;
     tSdoSeqCon* pSdoSeqCon;
 
+    if (dataSize_p < SDO_SEQ_HEADER_SIZE)
+    {
+        DEBUG_LVL_SDO_TRACE("%s(): frame too short (%u)\n", __func__, (UINT)dataSize_p);
+        return ret;
+    }
+
     do
     {
         count = 0;

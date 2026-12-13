@@ -316,8 +316,16 @@ static tOplkError sdoAsndCb(const tFrameInfo* pFrameInfo_p)
     UINT            freeEntry = 0xFFFF;
     tSdoConHdl      sdoConHdl;
     tPlkFrame*      pFrame;
+    size_t          headerSize;
 
     pFrame = pFrameInfo_p->frame.pBuffer;
+    headerSize = (size_t)((UINT8*)&pFrame->data.asnd.payload.sdoSequenceFrame - (UINT8*)pFrame);
+    if (pFrameInfo_p->frameSize < headerSize)
+    {
+        DEBUG_LVL_SDO_TRACE("%s(): frame too short (%u)\n", __func__, pFrameInfo_p->frameSize);
+        return ret;
+    }
+
     nodeId = ami_getUint8Le(&pFrame->srcNodeId);
 
     // search corresponding entry in control structure
@@ -354,7 +362,7 @@ static tOplkError sdoAsndCb(const tFrameInfo* pFrameInfo_p)
     sdoConHdl = (tSdoConHdl)(count | SDO_ASND_HANDLE);
     sdoAsndInstance_l.pfnSdoAsySeqCb(sdoConHdl,
                                      &pFrame->data.asnd.payload.sdoSequenceFrame,
-                                     (pFrameInfo_p->frameSize - 18));
+                                     (pFrameInfo_p->frameSize - headerSize));
 
     return ret;
 }

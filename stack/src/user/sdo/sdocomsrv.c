@@ -325,10 +325,26 @@ static tOplkError initWriteByIndex(tSdoComCon* pSdoComCon_p,
     UINT16          index;
     UINT8           subindex;
     size_t          segmPayloadSize = 0;
+    size_t          segmentSize;
     const void*     pSrcData;
     tSdoObdConHdl   obdHdl;
 
     // An init of a write -> variable part of header possible
+
+    // check sizes from the frame before using them
+    segmentSize = ami_getUint16Le(&pSdoCom_p->segmentSizeLe);
+    if ((pSdoCom_p->flags & SDO_CMDL_FLAG_SEGM_MASK) == SDO_CMDL_FLAG_SEGMINIT)
+    {
+        if ((segmentSize < (SDO_CMDL_HDR_VAR_SIZE + SDO_CMDL_HDR_WRITEBYINDEX_SIZE)) ||
+            (ami_getUint32Le(&pSdoCom_p->aCommandData[0]) < (SDO_CMDL_HDR_VAR_SIZE + SDO_CMDL_HDR_WRITEBYINDEX_SIZE)) ||
+            (segmentSize > ami_getUint32Le(&pSdoCom_p->aCommandData[0])))
+            return abortTransfer(pSdoComCon_p, SDO_AC_INVALID_BLOCK_SIZE);
+    }
+    else if ((pSdoCom_p->flags & SDO_CMDL_FLAG_SEGM_MASK) == SDO_CMDL_FLAG_EXPEDITED)
+    {
+        if (segmentSize < SDO_CMDL_HDR_WRITEBYINDEX_SIZE)
+            return abortTransfer(pSdoComCon_p, SDO_AC_INVALID_BLOCK_SIZE);
+    }
 
     // check if expedited or segmented transfer
     if ((pSdoCom_p->flags & SDO_CMDL_FLAG_SEGM_MASK) == SDO_CMDL_FLAG_SEGMINIT)
